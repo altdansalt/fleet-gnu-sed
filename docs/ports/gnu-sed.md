@@ -24,3 +24,18 @@ Residue:
 
 - The native source list is transcribed from `make V=1` for GNU sed 4.10 and should be regenerated when the upstream version changes.
 - The port does not model NLS, SELinux/SMACK, unpinned host locale databases, Perl tests, install artifacts, or the gnulib test subtree.
+
+## Review (Claude, 2026-06-10, adversarial pass)
+
+- No defects found — second consecutive clean review. Verified hands-on:
+  77 testsuite files reconcile exactly (62 wired + 15 excluded); both
+  spot-checked locale exclusions are real (the scripts reference
+  en_US.UTF-8); the 6 runtime skips are upstream-legitimate
+  require_valgrind_ self-skips, identical on both sides (62 run / 56
+  pass / 6 skip / 0 fail); the unwire probe turns the inventory red.
+- The driver carries the refuse-vacuous-green guard — the rule harvested
+  from the gnu-hello review arrived here through the skill, which is the
+  port->review->harvest loop doing exactly what it is for.
+- Harvested to hello-build backlog: pinned locale data as a dependency
+  class — 9 of the 15 exclusions are "host locale data is not pinned",
+  the same host-data class as tmux's terminfo lesson.
