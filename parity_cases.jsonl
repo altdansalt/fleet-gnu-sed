@@ -1,0 +1,7 @@
+{"label":"substitute stdin","args":["s/world/sed/"],"stdin":"hello world\n"}
+{"label":"quiet print","args":["-n","/needle/p"],"stdin":"hay\nneedle\nstack\n"}
+{"label":"extended regex","args":["-E","s/(a+)(b+)/[\\1|\\2]/"],"stdin":"aaabb\n"}
+{"label":"multiple expressions","args":["-e","s/foo/bar/","-e","s/bar/baz/"],"stdin":"foo\n"}
+{"label":"version","args":["--version"]}
+{"label":"help","args":["--help"]}
+{"label":"bad command","args":["s/unterminated"],"exit":1}

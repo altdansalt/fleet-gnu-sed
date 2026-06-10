@@ -1,0 +1,24 @@
+module(
+    name = "gnu_sed",
+    version = "0.1.0",
+)
+
+bazel_dep(name = "hello_build", version = "0.1.0")
+git_override(
+    module_name = "hello_build",
+    remote = "https://github.com/altdansalt/hello-build.git",
+    commit = "dcedeb5e86dca8e454d51ca7479d2f72bc619113",
+)
+
+bazel_dep(name = "rules_cc", version = "0.2.17")
+bazel_dep(name = "rules_shell", version = "0.6.1")
+
+http_archive = use_repo_rule("@bazel_tools//tools/build_defs/repo:http.bzl", "http_archive")
+
+http_archive(
+    name = "gnu_sed_src",
+    build_file = "//:gnu_sed.BUILD.bazel",
+    sha256 = "b8e72182b2ec96a3574e2998c47b7aaa64cc20ce000d8e9ac313cc07cecf28c7",
+    strip_prefix = "sed-4.10",
+    url = "https://ftp.gnu.org/gnu/sed/sed-4.10.tar.xz",
+)

@@ -1,0 +1,6 @@
+Project: GNU sed
+Version: 4.10
+Primary source URL: https://ftp.gnu.org/gnu/sed/sed-4.10.tar.xz
+Primary source sha256: b8e72182b2ec96a3574e2998c47b7aaa64cc20ce000d8e9ac313cc07cecf28c7
+Retrieval date: 2026-06-10
+License rationale: GPL-3.0-or-later license in COPYING; README identifies GNU sed as free software. Test scripts and fixtures are retained unchanged from the fetched release archive.

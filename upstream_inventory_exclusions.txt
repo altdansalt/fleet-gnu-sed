@@ -1,0 +1,16 @@
+# Excluded upstream tests from testsuite/local.mk, one glob per documented reason.
+testsuite/init.sh support library sourced by testsuite scripts; not an Automake TESTS entry.
+testsuite/bsd.sh support script invoked by testsuite/bsd-wrapper.sh; not an Automake TESTS entry.
+testsuite/misc.pl requires Perl and the upstream Perl test harness modules; Perl is outside the cc/make/POSIX-sh host baseline.
+testsuite/debug.pl requires Perl and the upstream Perl test harness modules; Perl is outside the cc/make/POSIX-sh host baseline.
+testsuite/badenc.sh requires en_US.UTF-8 locale data that is host-specific and not pinned by this port.
+testsuite/mb-bad-delim.sh requires en_US.UTF-8 locale data and the get-mb-cur-max check helper; locale data is not pinned by this port.
+testsuite/mb-charclass-non-utf8.sh requires Japanese Shift-JIS locale data that is host-specific and not pinned by this port.
+testsuite/mb-match-slash.sh requires en_US.UTF-8 locale data that is host-specific and not pinned by this port.
+testsuite/mb-y-translate.sh requires en_US.UTF-8 locale data and the get-mb-cur-max check helper; locale data is not pinned by this port.
+testsuite/subst-mb-incomplete.sh requires en_US.UTF-8 locale data that is host-specific and not pinned by this port.
+testsuite/title-case.sh requires Greek ISO-8859-7 locale data that is host-specific and not pinned by this port.
+testsuite/utf8-ru.sh requires ru_RU.UTF-8 locale data that is host-specific and not pinned by this port.
+testsuite/word-delim.sh requires en_US.UTF-8 locale data that is host-specific and not pinned by this port.
+testsuite/invalid-mb-seq-UMR.sh requires Japanese EUC locale data and valgrind, both outside the pinned host baseline.
+testsuite/inplace-selinux.sh requires SELinux tools and labels; the build profile explicitly disables SELinux.

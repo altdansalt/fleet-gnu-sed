@@ -1,0 +1,255 @@
+load("@rules_cc//cc:cc_binary.bzl", "cc_binary")
+load("@rules_cc//cc:cc_library.bzl", "cc_library")
+
+package(default_visibility = ["//visibility:public"])
+
+CONFIGURE_ARGS = [
+    "--disable-nls",
+    "--without-selinux",
+    "--without-libsmack",
+]
+
+GENERATED_FILES = [
+    "config.h",
+    "lib/alloca.h",
+    "lib/ctype.h",
+    "lib/dirent.h",
+    "lib/error.h",
+    "lib/fcntl.h",
+    "lib/inttypes.h",
+    "lib/langinfo.h",
+    "lib/limits.h",
+    "lib/locale.h",
+    "lib/malloc/dynarray-skeleton.gl.h",
+    "lib/malloc/dynarray.gl.h",
+    "lib/malloc/scratch_buffer.gl.h",
+    "lib/obstack.h",
+    "lib/pthread.h",
+    "lib/sched.h",
+    "lib/selinux/context.h",
+    "lib/selinux/label.h",
+    "lib/selinux/selinux.h",
+    "lib/stdckdint.h",
+    "lib/stdcountof.h",
+    "lib/stddef.h",
+    "lib/stdio.h",
+    "lib/stdlib.h",
+    "lib/string.h",
+    "lib/sys/random.h",
+    "lib/sys/stat.h",
+    "lib/sys/types.h",
+    "lib/time.h",
+    "lib/uchar.h",
+    "lib/unicase.h",
+    "lib/unictype.h",
+    "lib/uninorm.h",
+    "lib/unistd.h",
+    "lib/unitypes.h",
+    "lib/wchar.h",
+    "lib/wctype.h",
+    "sed/version.c",
+    "sed/version.h",
+]
+
+SED_SRCS = [
+    "lib/acl-errno-valid.c",
+    "lib/acl-internal.c",
+    "lib/basename-lgpl.c",
+    "lib/binary-io.c",
+    "lib/btowc.c",
+    "lib/c-ctype.c",
+    "lib/c-strcasecmp.c",
+    "lib/c32isprint.c",
+    "lib/c32isspace.c",
+    "lib/c32tob.c",
+    "lib/c32tolower.c",
+    "lib/c32toupper.c",
+    "lib/cloexec.c",
+    "lib/copy-acl.c",
+    "lib/dfa.c",
+    "lib/dirname-lgpl.c",
+    "lib/exitfail.c",
+    "lib/fcntl.c",
+    "lib/fd-hook.c",
+    "lib/file-has-acl.c",
+    "lib/fseterr.c",
+    "lib/get-permissions.c",
+    "lib/getprogname.c",
+    "lib/glthread/lock.c",
+    "lib/glthread/once.c",
+    "lib/glthread/threadlib.c",
+    "lib/hard-locale.c",
+    "lib/ialloc.c",
+    "lib/issymlink.c",
+    "lib/localcharset.c",
+    "lib/localeinfo.c",
+    "lib/malloc/dynarray_at_failure.c",
+    "lib/malloc/dynarray_emplace_enlarge.c",
+    "lib/malloc/dynarray_finalize.c",
+    "lib/malloc/dynarray_resize.c",
+    "lib/malloc/dynarray_resize_clear.c",
+    "lib/malloc/scratch_buffer_grow.c",
+    "lib/malloc/scratch_buffer_grow_preserve.c",
+    "lib/malloc/scratch_buffer_set_array_size.c",
+    "lib/malloca.c",
+    "lib/mbrtoc32.c",
+    "lib/mbrtowc.c",
+    "lib/mbszero.c",
+    "lib/memeq.c",
+    "lib/nl_langinfo.c",
+    "lib/obstack.c",
+    "lib/progname.c",
+    "lib/qcopy-acl.c",
+    "lib/qset-acl.c",
+    "lib/quotearg.c",
+    "lib/realloc.c",
+    "lib/reallocarray.c",
+    "lib/regex.c",
+    "lib/same-inode.c",
+    "lib/se-context.c",
+    "lib/se-label.c",
+    "lib/se-selinux.c",
+    "lib/set-acl.c",
+    "lib/set-permissions.c",
+    "lib/setlocale_null-unlocked.c",
+    "lib/setlocale_null.c",
+    "lib/stat-time.c",
+    "lib/stdlib.c",
+    "lib/streq.c",
+    "lib/stripslash.c",
+    "lib/strnul.c",
+    "lib/tempname.c",
+    "lib/unicase/tolower.c",
+    "lib/unicase/toupper.c",
+    "lib/unictype/ctype_print.c",
+    "lib/unictype/ctype_space.c",
+    "lib/unistd.c",
+    "lib/version-etc-fsf.c",
+    "lib/version-etc.c",
+    "lib/wctype-h.c",
+    "lib/xalloc-die.c",
+    "lib/xmalloc.c",
+    "sed/compile.c",
+    "sed/debug.c",
+    "sed/execute.c",
+    "sed/mbcs.c",
+    "sed/regexp.c",
+    "sed/sed.c",
+    "sed/utils.c",
+    "generated/sed/version.c",
+]
+
+COMMON_COPTS = [
+    "-DHAVE_CONFIG_H",
+    "-DLOCALEDIR=\\\"/usr/local/share/locale\\\"",
+    "-Wno-cast-qual",
+    "-Wno-conversion",
+    "-Wno-float-equal",
+    "-Wno-sign-compare",
+    "-Wno-undef",
+    "-Wno-unused-function",
+    "-Wno-unused-parameter",
+    "-Wno-float-conversion",
+    "-Wimplicit-fallthrough",
+    "-Wno-pedantic",
+    "-Wno-sign-conversion",
+    "-Wno-type-limits",
+    "-Wno-unused-const-variable",
+    "-Wno-unsuffixed-float-constants",
+    "-Wno-error",
+    "-g",
+    "-O2",
+]
+
+filegroup(
+    name = "tree",
+    srcs = glob(["**"]),
+)
+
+filegroup(
+    name = "tests_tree",
+    srcs = glob(["testsuite/**"]),
+)
+
+exports_files(["configure", "init.cfg"] + glob(["testsuite/*"]))
+
+genrule(
+    name = "generated_files",
+    srcs = [
+        ":configure",
+        ":tree",
+    ],
+    outs = ["generated/%s" % path for path in GENERATED_FILES],
+    cmd = """\
+set -e
+srcdir="$$(dirname "$(execpath :configure)")"
+execroot="$$PWD"
+builddir=$$(mktemp -d)
+mkdir -p "$$builddir/home" "$$builddir/build"
+cp -aL "$$srcdir/." "$$builddir/src"
+chmod -R u+w "$$builddir/src"
+cd "$$builddir/build"
+env -i PATH=/usr/bin:/bin HOME="$$builddir/home" SOURCE_DATE_EPOCH=0 \
+    ../src/configure --disable-nls --without-selinux --without-libsmack > "$$builddir/configure.log" 2>&1 || {
+        echo "--- configure failed; log follows ---" >&2
+        cat "$$builddir/configure.log" >&2
+        exit 1
+    }
+env -i PATH=/usr/bin:/bin HOME="$$builddir/home" SOURCE_DATE_EPOCH=0 \
+    make -j$$(nproc) > "$$builddir/make.log" 2>&1 || {
+        echo "--- make failed; log follows ---" >&2
+        cat "$$builddir/make.log" >&2
+        exit 1
+    }
+outdir="$$execroot/$(@D)/generated"
+for path in """ + " ".join(GENERATED_FILES) + """; do
+    mkdir -p "$$outdir/$$(dirname "$$path")"
+    cp "$$path" "$$outdir/$$path"
+done
+""",
+)
+
+cc_library(
+    name = "generated_config",
+    hdrs = [":generated_files"],
+    includes = [
+        "generated",
+        "generated/lib",
+        "generated/sed",
+    ],
+)
+
+cc_library(
+    name = "source_headers",
+    hdrs = glob([
+        "*.h",
+        "lib/**/*.h",
+        "sed/**/*.h",
+    ]) + [
+        "lib/malloc/dynarray-skeleton.c",
+        "lib/regcomp.c",
+        "lib/regex_internal.c",
+        "lib/regexec.c",
+    ],
+    includes = [
+        ".",
+        "lib",
+        "sed",
+    ],
+    deps = [":generated_config"],
+)
+
+cc_binary(
+    name = "sed",
+    srcs = SED_SRCS,
+    copts = COMMON_COPTS,
+    includes = [
+        ".",
+        "lib",
+        "sed",
+    ],
+    deps = [
+        ":generated_config",
+        ":source_headers",
+    ],
+)

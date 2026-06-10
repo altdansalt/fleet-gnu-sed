@@ -1,0 +1,178 @@
+load("@hello_build//tools:autotools.bzl", "configure_make")
+load("@hello_build//tools:contract.bzl", "port_contract_test")
+load("@hello_build//tools:inventory.bzl", "upstream_inventory_test")
+load("@hello_build//tools:parity.bzl", "parity_test")
+load("@rules_shell//shell:sh_test.bzl", "sh_test")
+
+CONFIGURE_ARGS = [
+    "--disable-nls",
+    "--without-selinux",
+    "--without-libsmack",
+]
+
+WIRED_TESTS = [
+    "testsuite/8bit.sh",
+    "testsuite/8to7.sh",
+    "testsuite/backref-anchor.sh",
+    "testsuite/binary.sh",
+    "testsuite/bre-star-star.sh",
+    "testsuite/bsd-wrapper.sh",
+    "testsuite/bug32082.sh",
+    "testsuite/bug32271-1.sh",
+    "testsuite/bug32271-2.sh",
+    "testsuite/bug80573.sh",
+    "testsuite/cmd-0r.sh",
+    "testsuite/cmd-R.sh",
+    "testsuite/cmd-l.sh",
+    "testsuite/colon-with-no-label.sh",
+    "testsuite/command-endings.sh",
+    "testsuite/comment-n.sh",
+    "testsuite/compile-errors.sh",
+    "testsuite/compile-tests.sh",
+    "testsuite/convert-number.sh",
+    "testsuite/dc.sh",
+    "testsuite/debug-label.sh",
+    "testsuite/distrib.sh",
+    "testsuite/eval.sh",
+    "testsuite/execute-tests.sh",
+    "testsuite/follow-symlinks-stdin.sh",
+    "testsuite/follow-symlinks.sh",
+    "testsuite/help-version.sh",
+    "testsuite/help.sh",
+    "testsuite/in-place-hyphen.sh",
+    "testsuite/in-place-suffix-backup.sh",
+    "testsuite/inplace-hold.sh",
+    "testsuite/mac-mf.sh",
+    "testsuite/madding.sh",
+    "testsuite/missing-filename.sh",
+    "testsuite/newjis.sh",
+    "testsuite/newline-dfa-bug.sh",
+    "testsuite/normalize-text.sh",
+    "testsuite/nulldata.sh",
+    "testsuite/obinary.sh",
+    "testsuite/panic-tests.sh",
+    "testsuite/posix-backslash-warn.sh",
+    "testsuite/posix-bracket-esc.sh",
+    "testsuite/posix-char-class.sh",
+    "testsuite/posix-mode-ERE.sh",
+    "testsuite/posix-mode-N.sh",
+    "testsuite/posix-mode-addr.sh",
+    "testsuite/posix-mode-bad-ref.sh",
+    "testsuite/posix-mode-s.sh",
+    "testsuite/range-overlap.sh",
+    "testsuite/read-error-stale-errno.sh",
+    "testsuite/recursive-escape-c.sh",
+    "testsuite/regex-errors.sh",
+    "testsuite/regex-max-int.sh",
+    "testsuite/sandbox.sh",
+    "testsuite/stdin-prog.sh",
+    "testsuite/stdin.sh",
+    "testsuite/subst-options.sh",
+    "testsuite/subst-replacement.sh",
+    "testsuite/temp-file-cleanup.sh",
+    "testsuite/unbuffered.sh",
+    "testsuite/uniq.sh",
+    "testsuite/xemacs.sh",
+]
+
+configure_make(
+    name = "legacy_build",
+    srcs = ["@gnu_sed_src//:tree"],
+    configure = "@gnu_sed_src//:configure",
+    configure_args = CONFIGURE_ARGS,
+    out_binaries = ["sed/sed"],
+)
+
+alias(
+    name = "legacy_binary",
+    actual = ":legacy_build_sed",
+)
+
+sh_test(
+    name = "legacy_test",
+    size = "medium",
+    srcs = ["tests/run_upstream_tests.sh"],
+    args = [
+        "$(rootpath :legacy_binary)",
+    ] + [
+        "$(rootpath @gnu_sed_src//:%s)" % test
+        for test in WIRED_TESTS
+    ],
+    data = [
+        ":legacy_binary",
+        "@gnu_sed_src//:init.cfg",
+        "@gnu_sed_src//:tests_tree",
+    ] + [
+        "@gnu_sed_src//:%s" % test
+        for test in WIRED_TESTS
+    ],
+)
+
+alias(
+    name = "bazel_build",
+    actual = "@gnu_sed_src//:sed",
+)
+
+alias(
+    name = "bazel_binary",
+    actual = "@gnu_sed_src//:sed",
+)
+
+sh_test(
+    name = "bazel_test",
+    size = "medium",
+    srcs = ["tests/run_upstream_tests.sh"],
+    args = [
+        "$(rootpath :bazel_binary)",
+    ] + [
+        "$(rootpath @gnu_sed_src//:%s)" % test
+        for test in WIRED_TESTS
+    ],
+    data = [
+        ":bazel_binary",
+        "@gnu_sed_src//:init.cfg",
+        "@gnu_sed_src//:tests_tree",
+    ] + [
+        "@gnu_sed_src//:%s" % test
+        for test in WIRED_TESTS
+    ],
+)
+
+sh_test(
+    name = "suite_polarity_test",
+    size = "small",
+    srcs = ["tests/suite_polarity.sh"],
+    args = [
+        "$(rootpath tests/run_upstream_tests.sh)",
+        "$(rootpath @gnu_sed_src//:testsuite/help.sh)",
+    ],
+    data = [
+        "tests/run_upstream_tests.sh",
+        "@gnu_sed_src//:init.cfg",
+        "@gnu_sed_src//:tests_tree",
+        "@gnu_sed_src//:testsuite/help.sh",
+    ],
+)
+
+parity_test(
+    name = "parity_test",
+    size = "small",
+    bazel_binary = ":bazel_binary",
+    cases_jsonl = "parity_cases.jsonl",
+    legacy_binary = ":legacy_binary",
+)
+
+upstream_inventory_test(
+    name = "upstream_inventory_test",
+    exclusions_file = "upstream_inventory_exclusions.txt",
+    patterns = ["testsuite/*.sh", "testsuite/*.pl"],
+    repo_hint = "gnu_sed_src",
+    tree = "@gnu_sed_src//:tests_tree",
+    wired = WIRED_TESTS,
+)
+
+port_contract_test(
+    name = "port_contract_test",
+    upstream = "UPSTREAM",
+    repo_name = "gnu_sed",
+)
